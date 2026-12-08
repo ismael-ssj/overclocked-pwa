@@ -1,28 +1,32 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { VitePWA } from "vite-plugin-pwa";
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      // "prompt": cuando hay versión nueva, avisamos al usuario (ver UpdateToast.jsx)
-      registerType: "prompt",
-      injectRegister: false,          // el registro se hace desde React (useRegisterSW)
-      manifest: false,                // usamos nuestro public/manifest.json
-      includeManifestIcons: false,
+      registerType: 'autoUpdate',
+      // Incluye automáticamente todos los archivos estáticos de la carpeta public/
+      includeAssets: ['**/*.{png,jpg,jpeg,svg,webp,ico}'],
       workbox: {
-        // Todo lo que genera el build + lo de /public se guarda para uso sin conexión
-        globPatterns: ["**/*.{js,css,html,svg,png,jpg,jpeg,woff2,json}"],
-        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-        cleanupOutdatedCaches: true,
-        clientsClaim: true,
-        // Navegación SPA sin conexión: cualquier ruta devuelve index.html
-        navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/__\//, /^\/api\//],
-        // Las peticiones a Firebase (login/ranking) NO se interceptan: van directo a la red.
+        // Asegura que Workbox precachee todas las imágenes generadas o en public/
+        globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,webp}'],
+        // Opcional: caché en tiempo de ejecución por si alguna imagen se carga dinámicamente
+        runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.destination === 'image',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'images-cache',
+              expiration: {
+                maxEntries: 100,
+                maxAgeSeconds: 60 * 60 * 24 * 30, // 30 días
+              },
+            },
+          },
+        ],
       },
-      devOptions: { enabled: false },
     }),
   ],
 });
