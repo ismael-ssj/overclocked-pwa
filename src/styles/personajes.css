@@ -1,0 +1,35 @@
+/* Escenario de los personajes: cielo del juego + piso recortado de la captura */
+.stage {
+  position: relative; overflow: hidden;
+  height: var(--stage-h-sm);
+  background: linear-gradient(#e3f1f0, #bfe1de);
+}
+.stage-floor {
+  position: absolute; inset: auto 0 0 0; height: 56px;
+  background: url(/img/piso-tile.png) repeat-x 0 0 / 720px 56px;
+}
+
+/* Sprite animado: tira horizontal que avanza un cuadro a la vez.
+   Variables: --cw/--ch (tamaño de un cuadro), --n (cuadros), --scale (aumento) */
+.sprite {
+  --scale: var(--sm);
+  position: absolute; left: 50%; bottom: 50px; transform: translateX(-50%);
+  width: calc(var(--cw) * var(--scale) * 1px);
+  height: calc(var(--ch) * var(--scale) * 1px);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: calc(var(--cw) * var(--n) * var(--scale) * 1px) 100%;
+  image-rendering: pixelated;
+  animation-name: sprite-play;
+  animation-iteration-count: infinite;
+}
+.sprite-static { animation: none; }
+
+@keyframes sprite-play {
+  to { background-position-x: calc(var(--cw) * var(--n) * var(--scale) * -1px); }
+}
+
+@media (min-width: 640px) {
+  .stage { height: var(--stage-h); }
+  .sprite { --scale: var(--s); }
+}

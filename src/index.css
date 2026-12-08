@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-circuit font-body text-mist antialiased;
+    /* Cuadrícula tenue tipo placa de circuito */
+    background-image:
+      linear-gradient(rgba(155,224,0,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(155,224,0,.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  img, canvas { image-rendering: pixelated; }
+  :focus-visible { outline: 3px solid #F5A623; outline-offset: 2px; }
+}
+
+@layer components {
+  /* Panel con esquinas cortadas: sello visual de todo el sitio */
+  .panel {
+    @apply bg-panel;
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    box-shadow: inset 0 0 0 2px #1F4A40;
+  }
+  .panel-lime { box-shadow: inset 0 0 0 2px #9BE000; }
+
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center px-5 py-2 font-bold text-circuit transition-transform active:translate-y-px;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  }
+  .btn-primary { @apply bg-lime hover:bg-[#b4f01f]; }
+  .btn-ghost   { @apply bg-cyan hover:bg-[#6fd6d9]; }
+
+  .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* ───────── Franja del runner (decorativa) ─────────
+   Robot: public/img/robot-run.png (8 cuadros de 32x32) mostrado al doble (64px).
+   Piso: public/img/piso-tile.png (720x56), recortado de la captura del juego. */
+.runner {
+  position: relative; height: 168px; overflow: hidden;
+  border-block: 2px solid #1F4A40;
+  background: linear-gradient(#e3f1f0, #bfe1de);
+}
+.runner-ground {
+  position: absolute; inset: auto 0 0 0; height: 56px;
+  background: url(/img/piso-tile.png) repeat-x 0 0 / 720px 56px;
+  animation: ground 4.5s linear infinite;
+}
+.runner-bot {
+  position: absolute; left: 12%; bottom: 50px; width: 64px; height: 68px;
+  animation: hop 6s linear infinite;
+}
+.runner-sprite {
+  position: absolute; bottom: 0; left: 0; width: 64px; background-repeat: no-repeat;
+}
+.runner-run  { height: 64px; background-image: url(/img/robot-run.png); background-size: 512px 64px;
+               animation: run .6s steps(8) infinite, runvis 6s linear infinite; }
+.runner-jump { height: 68px; background-image: url(/img/robot-jump.png); background-size: 64px 68px;
+               visibility: hidden; animation: jumpvis 6s linear infinite; }
+
+.runner-box {
+  position: absolute; left: 100%; bottom: 50px; width: 30px; height: 30px;
+  background: #F5A623; box-shadow: inset 0 0 0 3px #0B1F1A, inset 0 0 0 7px #F5A623;
+  animation: pass 6s linear infinite;
+}
+.runner-coin {
+  position: absolute; left: 100%; width: 16px; height: 16px; border-radius: 50%;
+  background: #4FC3C7; box-shadow: inset 0 0 0 3px #0B1F1A;
+  animation: pass 6s linear infinite;
+}
+.runner-coin-a { bottom: 146px; animation-delay: -2s; }
+.runner-coin-b { bottom: 108px; animation-delay: -4s; }
+
+@keyframes ground { to { background-position-x: -720px; } }
+@keyframes pass   { from { left: 100%; } to { left: -40px; } }
+@keyframes run    { to { background-position-x: -512px; } }
+@keyframes hop {
+  0%, 72% { transform: translateY(0); }
+  76%, 85% { transform: translateY(-40px); }
+  89%, 100% { transform: translateY(0); }
+}
+/* alterna entre el cuadro de correr y el de salto mientras está en el aire */
+@keyframes runvis  { 0%, 72% { visibility: visible; } 72.01%, 88.99% { visibility: hidden; } 89%, 100% { visibility: visible; } }
+@keyframes jumpvis { 0%, 72% { visibility: hidden; } 72.01%, 88.99% { visibility: visible; } 89%, 100% { visibility: hidden; } }
