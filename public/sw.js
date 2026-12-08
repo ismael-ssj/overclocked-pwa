@@ -7,6 +7,15 @@ const PRECACHE_URLS = [
   "/index.html",
   "/img/robot-idle.png",
   "/img/escenario.jpg",
+  "/img/ciudad-circuitos.jpg",
+  "/img/ciudadela.jpg ",
+"  /img/equipo.jpg "  ,
+"/img/escenario.jpg ",
+"  /img/piso-tile.png ",
+"  /img/robot-idle.png ",
+"  /img/robot-jump.png ",
+"  /img/robot-run.png ",
+"  /img/robot-spritesheet.png"
 ];
 
 // Instala y precachea los recursos base
